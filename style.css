@@ -615,7 +615,14 @@ section {
 .about-section {
     background: var(--bg-surface-elevated);
     border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
+    /* Separator at the top of the Skills section: fades out at both ends */
+    border-bottom: 1px solid transparent;
+    background-image: linear-gradient(90deg, transparent, var(--border-color) 18%, var(--border-color) 82%, transparent);
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    background-position: left bottom;
+    background-origin: border-box;
+    background-clip: border-box;
 }
 
 .about-grid {
@@ -713,8 +720,17 @@ section {
    ========================================================================== */
 .projects-section {
     background: var(--bg-surface-elevated);
-    border-top: 1px solid var(--border-color);
-    border-bottom: 1px solid var(--border-color);
+    /* Separators around the Projects section: fade out at both ends */
+    border-top: 1px solid transparent;
+    border-bottom: 1px solid transparent;
+    background-image:
+        linear-gradient(90deg, transparent, var(--border-color) 18%, var(--border-color) 82%, transparent),
+        linear-gradient(90deg, transparent, var(--border-color) 18%, var(--border-color) 82%, transparent);
+    background-repeat: no-repeat;
+    background-size: 100% 1px;
+    background-position: left top, left bottom;
+    background-origin: border-box;
+    background-clip: border-box;
 }
 
 .projects-grid {
