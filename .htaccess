@@ -6,3 +6,10 @@
 # Don't expose git metadata or directory listings.
 RedirectMatch 404 /\.git
 Options -Indexes
+
+# Local development: the form posts to "api/contact" (a Vercel function).
+# On Apache/XAMPP, route that path to the PHP endpoint instead.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^api/contact/?$ api/send-email.php [L]
+</IfModule>
