@@ -363,7 +363,148 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* --------------------------------------------------------------------------
-       7. Contact Form → Resend serverless endpoint, then FormSubmit fallback
+       7. Project screenshot carousel
+       -------------------------------------------------------------------------- */
+    document.querySelectorAll('[data-carousel]').forEach((carousel) => {
+        const track = carousel.querySelector('.carousel-track');
+        const slides = Array.from(carousel.querySelectorAll('.carousel-slide'));
+        const dotsWrap = carousel.querySelector('.carousel-dots');
+        const prevBtn = carousel.querySelector('.carousel-btn.prev');
+        const nextBtn = carousel.querySelector('.carousel-btn.next');
+
+        if (!track || slides.length === 0) return;
+
+        let index = 0;
+        let startX = 0;
+        let currentX = 0;
+        let dragging = false;
+        let autoTimer = null;
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        const dots = slides.map((_, i) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'carousel-dot' + (i === 0 ? ' active' : '');
+            dot.setAttribute('aria-label', `Show screenshot ${i + 1} of ${slides.length}`);
+            dot.addEventListener('click', () => { goTo(i); restartAuto(); });
+            if (dotsWrap) dotsWrap.appendChild(dot);
+            return dot;
+        });
+
+        function render(animate = true) {
+            if (animate) {
+                track.style.transition = '';
+                track.style.transform = `translateX(-${index * 100}%)`;
+            } else {
+                track.style.transition = 'none';
+                track.style.transform = `translateX(-${index * 100}%)`;
+                requestAnimationFrame(() => { track.style.transition = ''; });
+            }
+
+            dots.forEach((dot, i) => {
+                dot.classList.toggle('active', i === index);
+                dot.setAttribute('aria-current', i === index ? 'true' : 'false');
+            });
+
+            slides.forEach((slide, i) => {
+                slide.setAttribute('aria-hidden', i === index ? 'false' : 'true');
+            });
+        }
+
+        function goTo(nextIndex) {
+            index = (nextIndex + slides.length) % slides.length;
+            render();
+        }
+
+        function stopAuto() {
+            if (autoTimer !== null) {
+                clearInterval(autoTimer);
+                autoTimer = null;
+            }
+        }
+
+        function startAuto() {
+            if (reduceMotion) return;
+            stopAuto();
+            autoTimer = setInterval(() => goTo(index + 1), 5000);
+        }
+
+        function restartAuto() {
+            stopAuto();
+            startAuto();
+        }
+
+        if (prevBtn) prevBtn.addEventListener('click', () => { goTo(index - 1); restartAuto(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { goTo(index + 1); restartAuto(); });
+
+        carousel.addEventListener('keydown', (event) => {
+            if (event.key === 'ArrowLeft') { goTo(index - 1); restartAuto(); }
+            if (event.key === 'ArrowRight') { goTo(index + 1); restartAuto(); }
+        });
+
+        carousel.addEventListener('pointerdown', (event) => {
+            if (event.target.closest('button')) return;
+            if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+            dragging = true;
+            startX = event.clientX;
+            currentX = startX;
+            track.style.transition = 'none';
+            stopAuto();
+
+            if (carousel.setPointerCapture) {
+                try {
+                    carousel.setPointerCapture(event.pointerId);
+                } catch (error) {
+                    // Pointer capture is a nice-to-have; dragging still works without it.
+                }
+            }
+        });
+
+        carousel.addEventListener('pointermove', (event) => {
+            if (!dragging) return;
+            currentX = event.clientX;
+            const delta = currentX - startX;
+            track.style.transform = `translateX(calc(-${index * 100}% + ${delta}px))`;
+        });
+
+        function endDrag() {
+            if (!dragging) return;
+            dragging = false;
+
+            const delta = currentX - startX;
+            track.style.transition = '';
+
+            if (delta <= -50) {
+                goTo(index + 1);
+            } else if (delta >= 50) {
+                goTo(index - 1);
+            } else {
+                render();
+            }
+
+            startAuto();
+        }
+
+        carousel.addEventListener('pointerup', endDrag);
+        carousel.addEventListener('pointercancel', endDrag);
+        carousel.addEventListener('pointerleave', endDrag);
+
+        carousel.addEventListener('mouseenter', stopAuto);
+        carousel.addEventListener('mouseleave', () => { if (!dragging) startAuto(); });
+        carousel.addEventListener('focusin', stopAuto);
+        carousel.addEventListener('focusout', startAuto);
+
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopAuto(); else startAuto();
+        });
+
+        render(false);
+        startAuto();
+    });
+
+    /* --------------------------------------------------------------------------
+       8. Contact Form → Resend serverless endpoint, then FormSubmit fallback
        -------------------------------------------------------------------------- */
     const contactForm = document.getElementById('contactForm');
     const formStatus = document.getElementById('formStatus');
