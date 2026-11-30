@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+    <defs>
+        <radialGradient id="orbIndigo" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#6366f1" stop-opacity="0.30"/>
+            <stop offset="55%" stop-color="#6366f1" stop-opacity="0.10"/>
+            <stop offset="100%" stop-color="#6366f1" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="orbCyan" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#06b6d4" stop-opacity="0.24"/>
+            <stop offset="55%" stop-color="#06b6d4" stop-opacity="0.08"/>
+            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0"/>
+        </radialGradient>
+        <pattern id="dotGrid" width="34" height="34" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.5" fill="#94a3b8" fill-opacity="0.20"/>
+        </pattern>
+        <linearGradient id="ribbonFade" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#94a3b8" stop-opacity="0"/>
+            <stop offset="45%" stop-color="#94a3b8" stop-opacity="0.22"/>
+            <stop offset="100%" stop-color="#94a3b8" stop-opacity="0"/>
+        </linearGradient>
+    </defs>
+
+    <!-- dotted texture -->
+    <rect width="1440" height="900" fill="url(#dotGrid)" opacity="0.55"/>
+
+    <!-- soft abstract orbs -->
+    <circle cx="140" cy="120" r="430" fill="url(#orbIndigo)"/>
+    <circle cx="1330" cy="810" r="470" fill="url(#orbCyan)"/>
+    <circle cx="1120" cy="40" r="300" fill="url(#orbIndigo)" opacity="0.75"/>
+    <circle cx="760" cy="900" r="340" fill="url(#orbCyan)" opacity="0.55"/>
+
+    <!-- concentric vector rings -->
+    <g stroke="#94a3b8" stroke-opacity="0.15">
+        <circle cx="1185" cy="195" r="235"/>
+        <circle cx="1185" cy="195" r="172"/>
+    </g>
+    <circle cx="1185" cy="195" r="112" stroke="#6366f1" stroke-opacity="0.20"/>
+
+    <g stroke="#94a3b8" stroke-opacity="0.13">
+        <circle cx="110" cy="835" r="245"/>
+        <circle cx="110" cy="835" r="330"/>
+    </g>
+
+    <!-- flowing ribbon curves -->
+    <path d="M-60 650C220 545 420 790 720 675S1160 430 1500 545" stroke="#6366f1" stroke-opacity="0.20" stroke-width="1.6"/>
+    <path d="M-60 715C220 610 420 855 720 740S1160 495 1500 610" stroke="#06b6d4" stroke-opacity="0.16" stroke-width="1.4"/>
+    <path d="M-60 250C300 145 520 350 820 245S1240 35 1520 140" stroke="#94a3b8" stroke-opacity="0.14" stroke-width="1.2"/>
+    <path d="M-60 315C300 210 520 415 820 310S1240 100 1520 205" stroke="url(#ribbonFade)" stroke-width="1.2"/>
+
+    <!-- geometric vector outlines -->
+    <g stroke-linejoin="round">
+        <rect x="975" y="425" width="195" height="195" rx="30" stroke="#94a3b8" stroke-opacity="0.15" transform="rotate(18 1072 522)"/>
+        <polygon points="238,205 322,163 366,249 282,291" stroke="#6366f1" stroke-opacity="0.18"/>
+        <polygon points="1228,596 1292,564 1334,628 1270,660" stroke="#06b6d4" stroke-opacity="0.20"/>
+        <path d="M58 414l46-25 46 25v58l-46 25-46-25z" stroke="#94a3b8" stroke-opacity="0.15"/>
+    </g>
+
+    <!-- small plus marks -->
+    <g stroke="#94a3b8" stroke-opacity="0.22" stroke-width="1.2">
+        <path d="M704 118v24M692 130h24"/>
+        <path d="M424 516v18M415 525h18"/>
+        <path d="M986 758v20M976 768h20"/>
+        <path d="M1320 320v18M1311 329h18"/>
+    </g>
+
+    <!-- dotted arc accents -->
+    <g fill="#94a3b8" fill-opacity="0.28">
+        <circle cx="600" cy="150" r="2"/>
+        <circle cx="612" cy="162" r="2"/>
+        <circle cx="624" cy="174" r="2"/>
+        <circle cx="636" cy="186" r="2"/>
+        <circle cx="648" cy="198" r="2"/>
+        <circle cx="880" cy="640" r="2"/>
+        <circle cx="892" cy="628" r="2"/>
+        <circle cx="904" cy="616" r="2"/>
+        <circle cx="916" cy="604" r="2"/>
+    </g>
+</svg>
