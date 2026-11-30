@@ -86,7 +86,7 @@ document.addEventListener('DOMContentLoaded', () => {
         },
         projects: {
             question: "🚀 What projects have you completed?",
-            answer: "I've built several projects including an E-Commerce Web Storefront with cart management and an Interactive Task & Sprint Board with drag-and-drop workflows!"
+            answer: "I've built several projects including an E-Commerce Web Storefront with cart management and an LCC Faculty Payroll System built with PHP and MySQL!"
         },
         contact: {
             question: "📬 How can I hire or contact you?",
