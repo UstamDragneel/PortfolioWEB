@@ -363,11 +363,71 @@ document.addEventListener('DOMContentLoaded', () => {
     });
 
     /* --------------------------------------------------------------------------
-       7. Contact Form → Resend Emailer
+       7. Contact Form → Resend serverless endpoint, then FormSubmit fallback
        -------------------------------------------------------------------------- */
     const contactForm = document.getElementById('contactForm');
     const formStatus = document.getElementById('formStatus');
     const submitBtn = document.getElementById('submitBtn');
+    const CONTACT_EMAIL = 'Janmatsu81@gmail.com';
+    const FORMSUBMIT_ENDPOINT = `https://formsubmit.co/ajax/${CONTACT_EMAIL}`;
+
+    function buildMailtoLink(name, email, message) {
+        const subject = encodeURIComponent(`Portfolio Inquiry from ${name}`);
+        const body = encodeURIComponent(`${message}\n\nFrom: ${name} <${email}>`);
+        return `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    }
+
+    async function sendWithServer(payload) {
+        const response = await fetch(contactForm.action, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+        });
+
+        const result = await response.json().catch(() => ({}));
+
+        if (!response.ok || !result.ok) {
+            throw new Error(result.error || 'The email service is unavailable.');
+        }
+
+        return result.message || 'Thanks! Your message has been sent.';
+    }
+
+    async function sendWithFormSubmit(payload) {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 8000);
+
+        try {
+            const response = await fetch(FORMSUBMIT_ENDPOINT, {
+                method: 'POST',
+                signal: controller.signal,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify({
+                    name: payload.name,
+                    email: payload.email,
+                    message: payload.message,
+                    _subject: `New portfolio message from ${payload.name}`,
+                    _template: 'table',
+                    _captcha: 'false',
+                    _honey: payload.website || ''
+                })
+            });
+
+            const result = await response.json().catch(() => ({}));
+            const succeeded = String(result.success) === 'true';
+
+            if (!response.ok || !succeeded) {
+                throw new Error(result.message || 'The email service is unavailable.');
+            }
+
+            return 'Thanks! Your message has been sent.';
+        } finally {
+            clearTimeout(timeout);
+        }
+    }
 
     if (contactForm && formStatus) {
         contactForm.addEventListener('submit', async (event) => {
@@ -379,35 +439,47 @@ document.addEventListener('DOMContentLoaded', () => {
             formStatus.textContent = '';
             formStatus.className = 'form-status';
 
+            // Bots fill the hidden field — pretend everything worked.
+            if ((payload.website || '').trim() !== '') {
+                formStatus.textContent = 'Thanks! Your message has been sent.';
+                formStatus.classList.add('is-success');
+                contactForm.reset();
+                return;
+            }
+
             if (submitBtn) {
                 submitBtn.disabled = true;
                 submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
             }
 
+            let successMessage = '';
+            let lastError = null;
+
             try {
-                const response = await fetch(contactForm.action, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify(payload)
-                });
-
-                const result = await response.json().catch(() => ({}));
-
-                if (!response.ok || !result.ok) {
-                    throw new Error(result.error || 'Something went wrong. Please try again.');
+                successMessage = await sendWithServer(payload);
+            } catch (error) {
+                lastError = error;
+                try {
+                    successMessage = await sendWithFormSubmit(payload);
+                } catch (fallbackError) {
+                    lastError = fallbackError;
                 }
+            }
 
-                formStatus.textContent = result.message || 'Thanks! Your message has been sent.';
+            if (successMessage) {
+                formStatus.textContent = successMessage;
                 formStatus.classList.add('is-success');
                 contactForm.reset();
-            } catch (error) {
-                formStatus.textContent = error.message || 'Something went wrong. Please try again.';
+            } else {
+                console.error('Contact form failed:', lastError);
+                const mailto = buildMailtoLink(payload.name || '', payload.email || '', payload.message || '');
+                formStatus.innerHTML = `Could not send your message automatically. <a href="${mailto}">Click here to email me directly</a>.`;
                 formStatus.classList.add('is-error');
-            } finally {
-                if (submitBtn) {
-                    submitBtn.disabled = false;
-                    submitBtn.innerHTML = originalLabel;
-                }
+            }
+
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalLabel;
             }
         });
     }
