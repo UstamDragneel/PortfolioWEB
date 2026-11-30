@@ -118,6 +118,12 @@ section > .container {
     background-position: center bottom;
 }
 
+/* The vector art is tuned for dark backgrounds, so strengthen it on light ones */
+[data-theme="light"] section::before {
+    opacity: 1;
+    filter: saturate(1.15) brightness(0.92);
+}
+
 /* Custom Scrollbar */
 ::-webkit-scrollbar {
     width: 9px;
